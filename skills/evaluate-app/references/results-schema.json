@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evaluation result (one JSON object per case per attempt)",
+  "type": "object",
+  "required": ["run_id", "question_id", "attempt", "passed"],
+  "properties": {
+    "run_id": {"type": "string"},
+    "question_id": {"type": "string"},
+    "attempt": {"type": "integer", "minimum": 1},
+    "variant": {"type": "string", "description": "Benchmark variant name; omit for single-variant runs"},
+    "response": {"type": ["string", "null"]},
+    "retrieved": {
+      "type": ["array", "null"],
+      "description": "Ordered retrieval results; null if the app does not expose them",
+      "items": {"type": "object", "required": ["rank"], "properties": {"doc_id": {"type": "string"}, "chunk_id": {"type": "string"}, "rank": {"type": "integer", "minimum": 1}, "score": {"type": "number"}}}
+    },
+    "cited_ids": {"type": ["array", "null"], "items": {"type": "string"}},
+    "latency_ms": {"type": ["number", "null"], "minimum": 0},
+    "tokens_in": {"type": ["integer", "null"]},
+    "tokens_out": {"type": ["integer", "null"]},
+    "cost_usd": {"type": ["number", "null"]},
+    "error": {"type": ["string", "null"], "description": "Error class and short message; never a stack trace with secrets"},
+    "model_config": {"type": "object"},
+    "scores": {"type": "object", "description": "metric name -> number, boolean or null (null = not measurable)"},
+    "judge": {"type": "object", "description": "Judge outputs keyed by judge model id"},
+    "passed": {"type": ["boolean", "null"], "description": "Case-level pass decision for this attempt; null = ungraded"}
+  }
+}

@@ -1,0 +1,13 @@
+# Keep private evaluation data out of git. Copied by evaluate-app to evaluation/.gitignore.
+# Everything is ignored except the files listed with "!".
+*
+!.gitignore
+!config.yaml
+!thresholds.json
+!runner.py
+!judge.py
+!README.md
+!baselines/
+!baselines/*.json
+!regression/
+!regression/**

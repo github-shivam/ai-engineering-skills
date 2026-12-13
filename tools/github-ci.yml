@@ -1,0 +1,48 @@
+# Move this file to .github/workflows/ci.yml before pushing (it could not be written there by the agent).
+# CI for this skills repository.
+# Uses no third-party actions at all (nothing to pin), only git and Python preinstalled on the runner.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch source
+        env:
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          git init -q src
+          cd src
+          git remote add origin "https://github.com/${REPO}.git"
+          git fetch -q --depth 1 origin "${REF}"
+          git checkout -q FETCH_HEAD
+      - name: Shared files in sync
+        working-directory: src
+        run: python3 tools/sync_shared.py --check
+      - name: Unit tests
+        working-directory: src
+        run: python3 -m unittest discover -s tests -v
+      - name: Python 3.9 syntax compatibility
+        working-directory: src
+        run: |
+          python3 - <<'EOF'
+          import ast, pathlib, sys
+          bad = []
+          for f in pathlib.Path(".").rglob("*.py"):
+              try:
+                  ast.parse(f.read_text(encoding="utf-8"), feature_version=(3, 9))
+              except SyntaxError as e:
+                  bad.append(f"{f}: {e}")
+          print("\n".join(bad) or "all files parse as Python 3.9")
+          sys.exit(1 if bad else 0)
+          EOF

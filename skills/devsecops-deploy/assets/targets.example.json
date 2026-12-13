@@ -1,0 +1,12 @@
+{
+  "_comment": "Copy to ~/.ai-engineering-skills/targets.json (user-level, shared by every repository) and fill in real IDs. devsecops-deploy only deploys to entries whose env is dev or sandbox. An id listed with any other env is always refused. Optional: a project can add .devsecops/targets.json to narrow this list further, never to widen it.",
+  "targets": [
+    {
+      "name": "dev",
+      "env": "dev",
+      "cloud": "aws",
+      "id": "123456789012",
+      "region": "eu-west-1"
+    }
+  ]
+}

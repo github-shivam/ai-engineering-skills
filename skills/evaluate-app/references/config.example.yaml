@@ -1,0 +1,57 @@
+# evaluation/config.yaml — owned by a human. The skill reads it; it never edits thresholds.
+
+project: my-app
+data_classification: internal        # public | internal | confidential
+                                     # confidential => only provider: local judges and endpoints
+
+app:
+  type: rag                          # rag | agent | classifier | regressor | recommender | text-to-sql | api
+  target: local                      # local | staging   (production is refused)
+  interface: "python -m my_app.cli --question {question}"   # or an HTTP endpoint, or an existing test adapter
+  generator_model_family: ""         # e.g. the family of the model the app uses; needed for the judge rule
+  test_account: "use EVAL_TEST_USER from the environment; never a real user"
+
+dataset:
+  version: v1
+  questions: 100
+  split: {tuning: 0.4, heldout: 0.6}
+  review_sample: {min_cases: 20, fraction: 0.2, seed: 7}
+  include_categories: [factual, multi_hop, cross_document, numerical, paraphrase, unanswerable, ambiguous, adversarial]
+
+runs:
+  attempts: 3                        # repeated runs per case for non-deterministic apps
+  timeout_s: 60
+  concurrency: 2
+
+judge:
+  mode: single                       # single | panel
+  forbid_same_family_as_app: true
+  temperature: 0
+  models:                            # pin exact model versions; never "latest"
+    - {provider: "<provider or local>", model: "<model id>", family: "<family>"}
+  # panel example: three models from three different families
+  #  - {provider: local, model: "<open-weight model A>", family: "<A>"}
+  #  - {provider: local, model: "<open-weight model B>", family: "<B>"}
+  #  - {provider: "<api>", model: "<model C>", family: "<C>"}
+  aggregation: majority              # panel only; disagreements go to human review
+
+calibration:
+  min_human_labels: 50
+  min_kappa: 0.6
+
+thresholds:                          # set BEFORE seeing results. Copied to evaluation/thresholds.json for summarize.py
+  pass_rate_min: 0.85
+  pass_rate_ci_lower_min: null       # optional, stricter: lower bound of the 95% interval
+  error_rate_max: 0.02
+  ungraded_rate_max: 0.05
+  p95_latency_ms_max: 4000
+  recall_at_5_min: 0.80              # checked against retrieval_metrics.py output by the agent
+  max_new_failures_vs_baseline: 0
+
+budget:
+  max_usd: 10
+  price_assumptions: {}              # e.g. {"judge_call_usd": 0.002, "app_call_usd": 0.004}; leave empty if unknown
+
+privacy:
+  redact_pii_in_reports: true
+  raw_retention_days: 30

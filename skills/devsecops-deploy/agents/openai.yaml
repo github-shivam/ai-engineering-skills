@@ -1,0 +1,5 @@
+interface:
+  display_name: "devsecops-deploy (dev only)"
+  short_description: "Apply validated Terraform to a registered dev or sandbox target, with confirmation"
+policy:
+  allow_implicit_invocation: false

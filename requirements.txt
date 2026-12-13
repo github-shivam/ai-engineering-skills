@@ -1,0 +1,29 @@
+# The skill scripts use the Python 3.9+ standard library only: no Python libraries are needed.
+#
+# This file installs the one external tool that is published on PyPI (optional GitHub Actions
+# security linter, used by github-ready and devsecops):
+zizmor
+
+# Everything else is a native program (not a Python package) and cannot be installed with pip.
+# Install it with your OS package manager (Windows: winget) and check with:  python install.py --doctor
+#   required:     gitleaks, terraform (1.10+), git
+#   recommended:  gh, trivy, actionlint, tflint, hadolint, infracost
+# See README.md ("Prerequisites") for links.
+
+# python install.py --doctor
+
+# winget install Gitleaks.Gitleaks
+# winget install Hashicorp.Terraform
+
+# winget install GitHub.cli                    # gh, needed for --publish
+# winget install AquaSecurity.Trivy            # covers the dependency, IaC and image scans
+# winget install rhysd.actionlint
+# winget install TerraformLinters.tflint
+# winget install hadolint.hadolint
+# pip install zizmor
+# winget install Google.OSVScanner
+# winget install Infracost.Infracost
+
+# need API key for Infracost to work, Run infracost auth login
+
+

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Skill run report",
+  "description": "Common report format written by every skill to <run folder>/report.json (see run_dir.py; the run folder is in the user's home, not the project)",
+  "type": "object",
+  "required": ["run_id", "skill", "skill_version", "started_at", "finished_at", "mode", "trust", "verdict", "checks", "blockers"],
+  "properties": {
+    "run_id": {"type": "string"},
+    "skill": {"type": "string", "enum": ["github-ready", "devsecops", "devsecops-deploy", "evaluate-app"]},
+    "skill_version": {"type": "string"},
+    "started_at": {"type": "string", "format": "date-time"},
+    "finished_at": {"type": "string", "format": "date-time"},
+    "project_root": {"type": "string"},
+    "mode": {"type": "string", "description": "Flags in effect, e.g. 'review-only', 'publish', 'audit', 'deploy --env dev'"},
+    "trust": {"type": "string", "enum": ["untrusted", "own"]},
+    "verdict": {"type": "string", "enum": ["PASS", "FAIL", "INCOMPLETE"]},
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "mandatory", "status"],
+        "properties": {
+          "id": {"type": "string"},
+          "description": {"type": "string"},
+          "mandatory": {"type": "boolean"},
+          "status": {"type": "string", "enum": ["pass", "fail", "skipped", "error", "not_applicable"]},
+          "command": {"type": "string"},
+          "exit_code": {"type": ["integer", "null"]},
+          "tool_version": {"type": "string"},
+          "evidence": {"type": "array", "items": {"type": "string"}, "description": "path:line references or output file paths"},
+          "reason": {"type": "string"}
+        }
+      }
+    },
+    "blockers": {"type": "array", "items": {"type": "string"}},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "summary"],
+        "properties": {
+          "id": {"type": "string"},
+          "severity": {"type": "string", "enum": ["critical", "high", "medium", "low", "info"]},
+          "summary": {"type": "string"},
+          "location": {"type": "string"},
+          "recommendation": {"type": "string"}
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "description": "L1-L3 actions actually performed",
+      "items": {
+        "type": "object",
+        "required": ["level", "action", "result"],
+        "properties": {
+          "level": {"type": "string", "enum": ["L1", "L2", "L3"]},
+          "action": {"type": "string"},
+          "target": {"type": "string"},
+          "approval": {"type": "string"},
+          "result": {"type": "string", "enum": ["done", "partial", "failed", "skipped"]}
+        }
+      }
+    },
+    "outputs": {"type": "array", "items": {"type": "string"}, "description": "Files written, relative to project root"},
+    "next_steps": {"type": "array", "items": {"type": "string"}},
+    "skill_specific": {"type": "object", "description": "Extra fields defined in each SKILL.md"}
+  }
+}

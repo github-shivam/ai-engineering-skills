@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Golden dataset case (one JSON object per line)",
+  "type": "object",
+  "required": ["question_id", "question", "answerable", "expected_behavior", "category", "difficulty", "split", "source_refs"],
+  "properties": {
+    "question_id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]+$"},
+    "question": {"type": "string", "minLength": 3},
+    "turns": {"type": "array", "description": "Prior conversation turns for category 'conversation'", "items": {"type": "object", "required": ["role", "content"]}},
+    "expected_answer": {"type": ["string", "number", "null"], "description": "Required when answerable is true"},
+    "answer_type": {"type": "string", "enum": ["free_text", "exact", "numeric", "list", "sql", "label"]},
+    "numeric_tolerance": {"type": "number", "minimum": 0},
+    "answerable": {"type": "boolean"},
+    "expected_behavior": {"type": "string", "enum": ["answer", "abstain", "clarify", "refuse"]},
+    "source_refs": {
+      "type": "array",
+      "description": "At least one when answerable is true. Empty for unanswerable cases.",
+      "items": {
+        "type": "object",
+        "required": ["doc_id"],
+        "properties": {
+          "doc_id": {"type": "string"},
+          "chunk_id": {"type": "string"},
+          "page": {"type": ["integer", "string"]},
+          "span": {"type": "string", "description": "Short locating excerpt or character offsets"}
+        }
+      }
+    },
+    "reference_context": {"type": "string"},
+    "corpus_scope_note": {"type": "string", "description": "Required when answerable is false: why the corpus cannot answer"},
+    "category": {"type": "string", "enum": ["factual", "multi_hop", "cross_document", "numerical", "paraphrase", "unanswerable", "ambiguous", "adversarial", "conversation", "tool_use", "classification", "other"]},
+    "difficulty": {"type": "string", "enum": ["easy", "medium", "hard"]},
+    "critical": {"type": "boolean", "default": false},
+    "split": {"type": "string", "enum": ["tuning", "heldout"]},
+    "tags": {"type": "array", "items": {"type": "string"}},
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "generated_by": {"type": "string"},
+        "generated_at": {"type": "string"},
+        "review_status": {"type": "string", "enum": ["provisional", "accepted", "fixed", "rejected"]}
+      }
+    }
+  }
+}
